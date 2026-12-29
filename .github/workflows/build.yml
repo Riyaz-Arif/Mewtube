@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,7 +20,15 @@ jobs:
           flutter create --platforms=android --org com.example --project-name movieapp .
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><application|' android/app/src/main/AndroidManifest.xml
           flutter build apk --release
+      - run: |
+          apk=$(find . -name "*.apk" | head -n 1)
+          echo "APK: $apk"
+          cp "$apk" Mewtube.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Mewtube-apk
-          path: MovieApp/build/app/outputs/flutter-apk/Mewtube.apk
+          path: Mewtube.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          files: Mewtube.apk
