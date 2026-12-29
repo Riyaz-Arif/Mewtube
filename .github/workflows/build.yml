@@ -19,6 +19,7 @@ jobs:
         run: |
           flutter create --platforms=android --org com.example --project-name movieapp .
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><application|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|android:label="movieapp"|android:label="Miquid"|' android/app/src/main/AndroidManifest.xml
           flutter build apk --release
       - run: |
           apk=$(find . -name "*.apk" | head -n 1)
