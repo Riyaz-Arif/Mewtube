@@ -1,0 +1,25 @@
+name: Build EXE
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: Expand-Archive MovieApp.zip -DestinationPath .
+      - working-directory: MovieApp
+        run: |
+          flutter create --platforms=windows --org com.example --project-name movieapp .
+          flutter pub add video_player_win
+          (Get-Content windows/runner/main.cpp) -replace 'L"movieapp"', 'L"Miquid"' | Set-Content windows/runner/main.cpp
+          flutter build windows --release
+          Rename-Item build/windows/x64/runner/Release/movieapp.exe Miquid.exe
+          Compress-Archive build/windows/x64/runner/Release/* ../Miquid-Windows.zip
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: win-${{ github.run_number }}
+          files: Miquid-Windows.zip
